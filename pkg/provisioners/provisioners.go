@@ -29,10 +29,8 @@ func NewRequest() Request {
 	}
 }
 
-var (
-	// ErrReleaseNotFound is returned when a release is not found.
-	ErrReleaseNotFound = errors.New("release not found")
-)
+// ErrReleaseNotFound is returned when a release is not found.
+var ErrReleaseNotFound = errors.New("release not found")
 
 // Provisioner is responsible for provisioning Zones clusters.
 type Provisioner interface {

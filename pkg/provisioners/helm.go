@@ -24,10 +24,8 @@ const (
 	DefaultChartName = "vcluster"
 )
 
-var (
-	// StatusUnknown is the status of a release that is unknown.
-	StatusUnknown = ""
-)
+// StatusUnknown is the status of a release that is unknown.
+var StatusUnknown = ""
 
 var _ Provisioner = (*HelmProvisioner)(nil)
 
