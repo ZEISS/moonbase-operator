@@ -3,23 +3,17 @@ package v1alpha1
 import (
 	"fmt"
 
-	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-// ClusterConfig represents the configuration of a cluster.
-type ClusterConfig struct {
-	// Version is the version of the cluster.
+// MoonbaseConfig represents the configuration of a cluster.
+type MoonbaseConfig struct {
+	// Version is the version of Moonbase.
 	// +optional
 	Version string `json:"version,omitempty"`
-	// KubernetesVersion is the Kubernetes version inside the virtual cluster.
+	// DisableSuperUser is a flag that indicates if the superuser should be disabled.
 	// +optional
-	KubernetesVersion string `json:"kubernetesVersion,omitempty"`
-	// ValuesOverrides are raw vCluster chart values overrides (escape hatch).
-	// +kubebuilder:pruning:PreserveUnknownFields
-	// +kubebuilder:validation:Type=object
-	// +optional
-	ValuesOverrides *apiextensionsv1.JSON `json:"valuesOverrides,omitempty"`
+	DisableSuperUser bool `json:"disableSuperUser,omitempty"`
 }
 
 // MoonbaseSpec defines the desired state of a Moonbase cluster.
@@ -30,7 +24,7 @@ type MoonbaseSpec struct {
 	Namespace string `json:"namespace"`
 	// Config defines the configuration of the cluster.
 	// +optional
-	Config *ClusterConfig `json:"config,omitempty"`
+	Config *MoonbaseConfig `json:"config,omitempty"`
 	// PreventDeletion is a flag that indicates if the  should be locked to prevent deletion.
 	// +kubebuilder:default=false
 	PreventDeletion bool `json:"prevent_deletion,omitempty"`
