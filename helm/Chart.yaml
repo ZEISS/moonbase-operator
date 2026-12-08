@@ -1,0 +1,18 @@
+apiVersion: v2
+type: application
+kubeVersion: ">=1.26.0-0"
+description: |
+  A helm chart for moonbase operator that operates multiple Moonbases
+name: moonbase-operator
+version: 0.0.1
+appVersion: "0.0.1"
+home: https://github.com/zeiss/moonbase-operator
+sources:
+  - https://github.com/zeiss/moonbase-operator/tree/main/helm/charts/moonbase-operator
+  - https://github.com/zeiss/moonbase-operator
+keywords:
+  - vcluster
+  - zones
+maintainers:
+  - name: Sebastian Doell
+    url: https://github.com/katallaxie
