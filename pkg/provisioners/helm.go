@@ -17,11 +17,11 @@ import (
 
 const (
 	// DefaultChartVersion is the default version of the Helm chart to use.
-	DefaultChartVersion = "0.37.1"
+	DefaultChartVersion = "0.1.0"
 	// DefaultChartRef is the default reference to the Helm chart to use.
-	DefaultChartRef = "https://charts.loft.sh"
+	DefaultChartRef = "https://zeiss.github.io/moonbase"
 	// DefaultChartName is the default name of the Helm chart to use.
-	DefaultChartName = "vcluster"
+	DefaultChartName = "moonbase"
 )
 
 // StatusUnknown is the status of a release that is unknown.
@@ -29,7 +29,7 @@ var StatusUnknown = ""
 
 var _ Provisioner = (*HelmProvisioner)(nil)
 
-// HelmProvisioner is responsible for provisioning Zones clusters using Helm.
+// HelmProvisioner is responsible for provisioning Moonbases clusters using Helm.
 type HelmProvisioner struct {
 	// Opts is the options for the HelmProvisioner.
 	Opts *Opts
@@ -142,7 +142,7 @@ func (h *HelmProvisioner) Uninstall(ctx context.Context, req Request) error {
 	uninstall.Wait = false
 
 	if _, err := uninstall.Run(req.ReleaseName); err != nil {
-		return fmt.Errorf("uninstalling vcluster release %s: %w", req.ReleaseName, err)
+		return fmt.Errorf("uninstalling moonbase release %s: %w", req.ReleaseName, err)
 	}
 
 	return nil

@@ -19,7 +19,7 @@ helm search repo moonbase-operator
 
 ## Usage
 
-The `moonbase-operator` uses a `Moonbase` custom resource to define the desired state of a vCluster zone.
+The `moonbase-operator` uses a `Moonbase` custom resource to define the desired state of a Moonbase zone.
 
 ```yaml
 apiVersion: moonbase.zeiss.com/v1alpha1
@@ -33,7 +33,7 @@ spec:
     version: 1.0.0
 ```
 
-> `config` is used to override the default values of the vCluster release.
+> `config` is used to override the default values of the Moonbase release.
 
 ## License
 

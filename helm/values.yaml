@@ -19,15 +19,13 @@ crds:
 ## Globally shared configuration
 global:
   # -- Common labels for the all resources
-  additionalLabels:
-    {}
-    # app: zones
+  additionalLabels: {}
 
   # Default image used by all components
   image:
-    # -- If defined, a repository applied to all zones deployments
+    # -- If defined, a repository applied to all moonbases deployments
     repository: ghcr.io/zeiss/moonbase-operator
-    # -- Overrides the global zones image tag whose default is the chart appVersion
+    # -- Overrides the global moonbase image tag whose default is the chart appVersion
     tag: ""
     # -- If defined, a imagePullPolicy applied to all zones deployments
     imagePullPolicy: IfNotPresent
@@ -36,10 +34,9 @@ global:
   imagePullSecrets: []
 
   # -- Labels for the all deployed pods
-  podLabels:
-    {}
+  podLabels: {}
 
-    # -- Annotations for the all deployed pods
+  # -- Annotations for the all deployed pods
   podAnnotations: {}
 
   # -- Toggle and define pod-level security context.
@@ -61,24 +58,24 @@ global:
     # -- Default deny all ingress traffic
     defaultDenyIngress: false
 
-## zones Controller
+## Moonbases Controller
 controller:
-  # -- zones controller name string
-  name: zones-controller
+  # -- Moonbase controller name string
+  name: moonbases-controller
 
   # -- The number of zones controller pods to run.
   # Additional replicas will cause sharding of managed clusters across number of replicas.
   replicas: 1
 
-  ## zones controller image
+  ## Moonbase controller image
   image:
-    # -- Repository to use for the zones controller
+    # -- Repository to use for the moonbases controller
     # @default -- `""` (defaults to global.image.repository)
     repository: ""
-    # -- Tag to use for the zones controller
+    # -- Tag to use for the moonbases controller
     # @default -- `""` (defaults to global.image.tag)
     tag: ""
-    # -- Image pull policy for the zones controller
+    # -- Image pull policy for the moonbases controller
     # @default -- `""` (defaults to global.image.imagePullPolicy)
     imagePullPolicy: ""
 
@@ -86,13 +83,13 @@ controller:
   # @default -- `[]` (defaults to global.imagePullSecrets)
   imagePullSecrets: []
 
-  # -- Additional command line arguments to pass to zones controller
+  # -- Additional command line arguments to pass to moonbases controller
   extraArgs: []
 
-  # -- Environment variables to pass to zones controller
+  # -- Environment variables to pass to moonbases controller
   env: []
 
-  # -- envFrom to pass to zones controller
+  # -- envFrom to pass to moonbases controller
   # @default -- `[]` (See [values.yaml])
   envFrom: []
   # - configMapRef:
@@ -100,14 +97,14 @@ controller:
   # - secretRef:
   #     name: secret-name
 
-  # -- Annotations to be added to zones controller pods
+  # -- Annotations to be added to moonbases controller pods
   podAnnotations: {}
 
-  # -- Labels to be added to zones controller pods
+  # -- Labels to be added to moonbases controller pods
   podLabels:
     {}
 
-    # -- Additional volumes to the zones controller pod
+    # -- Additional volumes to the moonbases controller pod
   volumes: []
 
   # -- [Node selector]
@@ -119,13 +116,13 @@ controller:
   # -- Assign custom [affinity] rules to the deployment
   affinity: {}
 
-  # -- zones controller listening port
+  # -- moonbases controller listening port
   containerPort: 8081
 
   # -- Metrics listening port
   metricsPort: 8080
 
-  # Rediness probe for zones controller
+  # Rediness probe for moonbases controller
   ## Ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/
   readinessProbe:
     # -- Minimum consecutive failures for the [probe] to be considered failed after having succeeded
@@ -139,7 +136,7 @@ controller:
     # -- Number of seconds after which the [probe] times out
     timeoutSeconds: 1
 
-  # -- Assign custom [TopologySpreadConstraints] rules to the zones controller
+  # -- Assign custom [TopologySpreadConstraints] rules to the moonbases controller
   ## Ref: https://kubernetes.io/docs/concepts/workloads/pods/pod-topology-spread-constraints/
   ## If labelSelector is left out, it will default to the labelSelector configuration of the deployment
   topologySpreadConstraints: []
@@ -147,10 +144,10 @@ controller:
   #   topologyKey: topology.kubernetes.io/zone
   #   whenUnsatisfiable: DoNotSchedule
 
-  # -- Priority class for the zones controller pods
+  # -- Priority class for the moonbases controller pods
   priorityClassName: ""
 
-  # -- Resource limits and requests for the zones controller pods
+  # -- Resource limits and requests for the moonbases controller pods
   resources:
     limits:
       cpu: 500m
@@ -159,20 +156,20 @@ controller:
       cpu: 10m
       memory: 64Mi
 
-  # -- Pod security context for the zones controller pods
+  # -- Pod security context for the moonbases controller pods
   securityContext:
-    # -- Run the zones controller as a non-root user
+    # -- Run the moonbases controller as a non-root user
     allowPrivilegeEscalation: false
-    # -- Drop capabilities for the zones controller
+    # -- Drop capabilities for the moonbases controller
     capabilities:
       drop:
         - ALL
 
   serviceAccount:
-    # -- Create a service account for the zones controller
+    # -- Create a service account for the moonbases controller
     create: true
     # -- Service account name
-    name: zones-controller
+    name: moonbases-controller
     # -- Annotations applied to created service account
     annotations: {}
     # -- Labels applied to created service account
@@ -180,5 +177,5 @@ controller:
     # -- Automount API credentials for the Service Account
     automountServiceAccountToken: true
 
-  # -- Init containers to add to the zones controller pod
+  # -- Init containers to add to the moonbases controller pod
   initContainers: []

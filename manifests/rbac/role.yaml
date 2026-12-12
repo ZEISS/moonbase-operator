@@ -1,11 +1,13 @@
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: Role
 metadata:
-  creationTimestamp: null
   name: manager-role
+  namespace: default
 rules:
-- resources:
+- apiGroups:
+  - ""
+  resources:
   - secrets
   verbs:
   - create
@@ -16,9 +18,9 @@ rules:
   - update
   - watch
 - apiGroups:
-  - zones.zeiss.com
+  - moonbase.zeiss.com
   resources:
-  - natsaccounts
+  - moonbases
   verbs:
   - create
   - delete
@@ -28,67 +30,15 @@ rules:
   - update
   - watch
 - apiGroups:
-  - zones.zeiss.com
+  - moonbase.zeiss.com
   resources:
-  - zonesclusters/finalizers
+  - moonbases/finalizers
   verbs:
   - update
 - apiGroups:
-  - zones.zeiss.com
+  - moonbase.zeiss.com
   resources:
-  - zonesclusters/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - zones.zeiss.com
-  resources:
-  - natsoperators
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - zones.zeiss.com
-  resources:
-  - zonesclusters/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - zones.zeiss.com
-  resources:
-  - zonesclusters/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - zones.zeiss.com
-  resources:
-  - natsusers
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - zones.zeiss.com
-  resources:
-  - zonesclusters/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - zones.zeiss.com
-  resources:
-  - zonesclusters/status
+  - moonbases/status
   verbs:
   - get
   - patch

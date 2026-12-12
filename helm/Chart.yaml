@@ -11,8 +11,7 @@ sources:
   - https://github.com/zeiss/moonbase-operator/tree/main/helm/charts/moonbase-operator
   - https://github.com/zeiss/moonbase-operator
 keywords:
-  - vcluster
-  - zones
+  - moonbase
 maintainers:
   - name: Sebastian Doell
     url: https://github.com/katallaxie

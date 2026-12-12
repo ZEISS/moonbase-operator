@@ -12,9 +12,9 @@ spec:
     listKind: MoonbaseList
     plural: moonbases
     shortNames:
-    - zone
+    - moonbase
     singular: moonbase
-  scope: Cluster
+  scope: Namespaced
   versions:
   - additionalPrinterColumns:
     - jsonPath: .status.phase
@@ -48,23 +48,10 @@ spec:
           spec:
             description: MoonbaseSpec defines the desired state of a Moonbase cluster.
             properties:
-              config:
-                description: Config defines the configuration of the cluster.
-                properties:
-                  disableSuperUser:
-                    description: DisableSuperUser is a flag that indicates if the
-                      superuser should be disabled.
-                    type: boolean
-                  version:
-                    description: Version is the version of Moonbase.
-                    type: string
-                type: object
-              name:
-                description: Name is the name of the cluster.
-                type: string
-              namespace:
-                description: Namespace is the namespace of the cluster.
-                type: string
+              disableSuperUser:
+                description: DisableSuperUser is a flag that indicates if the superuser
+                  should be disabled.
+                type: boolean
               paused:
                 default: false
                 description: Paused is a flag that indicates if the  is paused.
@@ -74,9 +61,20 @@ spec:
                 description: PreventDeletion is a flag that indicates if the  should
                   be locked to prevent deletion.
                 type: boolean
-            required:
-            - name
-            - namespace
+              secretRef:
+                description: SecretRef is the name of the secret that contains the
+                  database connection details.
+                properties:
+                  key:
+                    description: Key inside the Secret.
+                    type: string
+                  name:
+                    description: Name of the Secret.
+                    type: string
+                type: object
+              version:
+                description: Version is the version of Moonbase.
+                type: string
             type: object
           status:
             description: MoonbaseStatus defines the observed state of a Moonbase instance.

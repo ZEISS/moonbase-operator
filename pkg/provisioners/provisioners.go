@@ -32,12 +32,12 @@ func NewRequest() Request {
 // ErrReleaseNotFound is returned when a release is not found.
 var ErrReleaseNotFound = errors.New("release not found")
 
-// Provisioner is responsible for provisioning Zones clusters.
+// Provisioner is responsible for provisioning Moonbases clusters.
 type Provisioner interface {
-	// Install is installing the vCluster chart.
+	// Install is installing the Moonbase chart.
 	Install(ctx context.Context, req Request) error
-	// Status is getting the status of the vCluster release.
+	// Status is getting the status of the Moonbase release.
 	Status(ctx context.Context, req Request) (string, error)
-	// Uninstall is uninstalling the vCluster release.
+	// Uninstall is uninstalling the Moonbase release.
 	Uninstall(ctx context.Context, req Request) error
 }

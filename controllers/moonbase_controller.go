@@ -13,6 +13,7 @@ import (
 	"github.com/zeiss/pkg/conv"
 	"github.com/zeiss/pkg/slices"
 	"github.com/zeiss/pkg/utilx"
+	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -60,22 +61,20 @@ func NewMoonbaseOperatorReconciler(mgr ctrl.Manager) *MoonbaseOperatorReconciler
 	}
 }
 
-// +kubebuilder:rbac:groups=moonbase.zeiss.com,resources=moonbases,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=moonbase.zeiss.com,resources=moonbases/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=moonbase.zeiss.com,resources=moonbases/finalizers,verbs=update
-// +kubebuilder:rbac:groups=,resources=secrets,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups="",resources=namespaces,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups="",resources=resourcequotas;limitranges,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups="",resources=secrets;configmaps;serviceaccounts;services;endpoints;persistentvolumeclaims;pods,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups="",resources=events,verbs=create;patch
-// +kubebuilder:rbac:groups=apps,resources=statefulsets;deployments;replicasets,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=rbac.authorization.k8s.io,resources=roles;rolebindings;clusterroles;clusterrolebindings,verbs=get;list;watch;create;update;patch;delete;bind;escalate
-// +kubebuilder:rbac:groups=networking.k8s.io,resources=ingresses;networkpolicies,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=gateway.networking.k8s.io,resources=tlsroutes;referencegrants,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=gateway.networking.k8s.io,resources=gateways,verbs=get;list;watch;update;patch
-// +kubebuilder:rbac:groups=cert-managem.io,resources=certificates,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=policy,resources=poddisruptionbudgets,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=coordination.k8s.io,resources=leases,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=moonbase.zeiss.com,namespace=system,resources=moonbases,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=moonbase.zeiss.com,namespace=system,resources=moonbases/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=moonbase.zeiss.com,namespace=system,resources=moonbases/finalizers,verbs=update
+// +kubebuilder:rbac:groups="",namespace=system,resources=resourcequotas;limitranges,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups="",namespace=system,resources=secrets;configmaps;serviceaccounts;services;endpoints;persistentvolumeclaims;pods,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups="",namespace=system,resources=events,verbs=create;patch
+// +kubebuilder:rbac:groups=apps,namespace=system,resources=statefulsets;deployments;replicasets,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=rbac.authorization.k8s.io,namespace=system,resources=roles;rolebindings,verbs=get;list;watch;create;update;patch;delete;bind;escalate
+// +kubebuilder:rbac:groups=networking.k8s.io,namespace=system,resources=ingresses;networkpolicies,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=gateway.networking.k8s.io,namespace=system,resources=tlsroutes;referencegrants,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=gateway.networking.k8s.io,namespace=system,resources=gateways,verbs=get;list;watch;update;patch
+// +kubebuilder:rbac:groups=cert-manager.io,namespace=system,resources=certificates,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=policy,namespace=system,resources=poddisruptionbudgets,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=coordination.k8s.io,namespace=system,resources=leases,verbs=get;list;watch;create;update;patch;delete
 
 // Reconcile is the main reconciliation loop for the Moonbase CRD.
 func (m *MoonbaseOperatorReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
@@ -86,7 +85,7 @@ func (m *MoonbaseOperatorReconciler) Reconcile(ctx context.Context, req ctrl.Req
 	}
 
 	if !moonbase.ObjectMeta.DeletionTimestamp.IsZero() {
-		return m.reconcileDelete(ctx, moonbase)
+		return m.reconcileDelete(ctx, req.NamespacedName.Namespace, moonbase)
 	}
 
 	if moonbase.Spec.Paused {
@@ -133,10 +132,6 @@ func (m *MoonbaseOperatorReconciler) reconcileResources(ctx context.Context, moo
 		}
 	}
 
-	if err := m.reconcileNamespace(ctx, moonbase); err != nil {
-		return err
-	}
-
 	if err := m.reconcileMoonbase(ctx, moonbase); err != nil {
 		return err
 	}
@@ -145,10 +140,73 @@ func (m *MoonbaseOperatorReconciler) reconcileResources(ctx context.Context, moo
 }
 
 func (m *MoonbaseOperatorReconciler) reconcileMoonbase(ctx context.Context, moonbase *moonbasev1alpha1.Moonbase) error {
+	req := provisioners.NewRequest()
+	req.ReleaseName = moonbase.Name
+	req.Namespace = moonbase.Namespace
+
+	if utilx.NotEmpty(moonbase.Spec.Version) {
+		req.ChartVersion = moonbase.Spec.Version
+	}
+
+	overrides := map[string]any{
+		"config": map[string]any{
+			"postgres": map[string]any{
+				"secretRef": map[string]any{
+					"name": moonbase.Spec.SecretRef.Name,
+				},
+			},
+			"superUser": map[string]any{
+				"secretRef": map[string]any{
+					"name": moonbase.Spec.SecretRef.Name,
+				},
+			},
+		},
+	}
+	req.ValuesOverrides = overrides
+
+	if err := m.provisioner.Install(ctx, req); err != nil {
+		return fmt.Errorf("installing moonbase: %w", err)
+	}
+
+	ready, _, err := m.moonbaseDeploymentReady(ctx, moonbase.Name, moonbase.Namespace)
+	if err != nil {
+		return fmt.Errorf("moonbase not ready: %w", err)
+	}
+
+	if !ready {
+		return fmt.Errorf("moonbase not ready")
+	}
+
 	return nil
 }
 
-func (m *MoonbaseOperatorReconciler) reconcileDelete(ctx context.Context, moonbase *moonbasev1alpha1.Moonbase) (ctrl.Result, error) {
+func (m *MoonbaseOperatorReconciler) moonbaseDeploymentReady(ctx context.Context, name, namespace string) (bool, string, error) {
+	key := types.NamespacedName{Name: name, Namespace: namespace}
+
+	deployment := &appsv1.Deployment{}
+	err := m.Get(ctx, key, deployment)
+	if err == nil {
+		desired := int32(1)
+		if deployment.Spec.Replicas != nil {
+			desired = *deployment.Spec.Replicas
+		}
+
+		if desired > 0 && deployment.Status.ReadyReplicas >= desired {
+			return true, "", nil
+		}
+
+		return false, fmt.Sprintf("waiting for deployment %s/%s: %d/%d replicas ready",
+			namespace, name, deployment.Status.ReadyReplicas, desired), nil
+	}
+
+	if !errors.IsNotFound(err) {
+		return false, "", err
+	}
+
+	return false, fmt.Sprintf("waiting for moonbase instance %s/%s to appear", namespace, name), nil
+}
+
+func (m *MoonbaseOperatorReconciler) reconcileDelete(ctx context.Context, namspace string, moonbase *moonbasev1alpha1.Moonbase) (ctrl.Result, error) {
 	log := logf.FromContext(ctx)
 
 	if !controllerutil.ContainsFinalizer(moonbase, moonbasev1alpha1.FinalizerName) {
@@ -164,14 +222,14 @@ func (m *MoonbaseOperatorReconciler) reconcileDelete(ctx context.Context, moonba
 		}
 	}
 
-	namespaceName := moonbase.Spec.Namespace
+	namespaceName := namspace
 	req := provisioners.Request{
-		ReleaseName: moonbase.Spec.Name,
-		Namespace:   moonbase.Spec.Namespace,
+		ReleaseName: moonbase.Name,
+		Namespace:   moonbase.Namespace,
 	}
 
 	if err := m.provisioner.Uninstall(ctx, req); err != nil {
-		return ctrl.Result{}, fmt.Errorf("uninstalling vCluster release %q: %w", req.ReleaseName, err)
+		return ctrl.Result{}, fmt.Errorf("uninstalling moonbase release %q: %w", req.ReleaseName, err)
 	}
 
 	namespace := corev1.Namespace{Name: namespaceName}
@@ -189,34 +247,6 @@ func (m *MoonbaseOperatorReconciler) reconcileDelete(ctx context.Context, moonba
 	return ctrl.Result{}, nil
 }
 
-// reconcileNamespace reconciles the namespace for the clustem.
-func (m *MoonbaseOperatorReconciler) reconcileNamespace(ctx context.Context, cluster *moonbasev1alpha1.Moonbase) error {
-	namespace := &corev1.Namespace{}
-	name := types.NamespacedName{Name: cluster.Spec.Namespace}
-	err := m.Get(ctx, name, namespace)
-	if err == nil {
-		return nil
-	}
-
-	if !errors.IsNotFound(err) {
-		return err
-	}
-
-	if err := controllerutil.SetControllerReference(cluster, namespace, m.Scheme); err != nil {
-		return fmt.Errorf("setting owner reference: %w", err)
-	}
-
-	namespace = &corev1.Namespace{
-		Name: cluster.Spec.Namespace,
-	}
-
-	if err := m.Create(ctx, namespace); err != nil {
-		return fmt.Errorf("creating namespace: %w", err)
-	}
-
-	return nil
-}
-
 // IsAccepted returns true if the Moonbase is accepted, false otherwise.
 func (m *MoonbaseOperatorReconciler) IsAccepted(obj *moonbasev1alpha1.Moonbase) bool {
 	return obj.Status.Phase == moonbasev1alpha1.OperationAccepted
@@ -232,7 +262,7 @@ func (m *MoonbaseOperatorReconciler) IsDeleting(obj *moonbasev1alpha1.Moonbase) 
 	return obj.Status.Phase == moonbasev1alpha1.OperationDeleting
 }
 
-// IsSynchronized returns true if the ZonesCluster is synchronized, false otherwise.
+// IsSynchronized returns true if the Moonbases is synchronized, false otherwise.
 func (m *MoonbaseOperatorReconciler) IsSynchronized(obj *moonbasev1alpha1.Moonbase) bool {
 	return obj.Status.Phase == moonbasev1alpha1.OperationSynchronized
 }

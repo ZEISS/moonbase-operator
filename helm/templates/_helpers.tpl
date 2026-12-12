@@ -6,7 +6,7 @@ Expand the name of the chart.
 {{- end }}
 
 {{/*
-Create zones app version
+Create moonbase app version
 */}}
 {{- define "moonbase-operator.defaultTag" -}}
 {{- default .Chart.AppVersion .Values.global.image.tag }}

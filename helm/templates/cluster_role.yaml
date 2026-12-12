@@ -1,7 +1,8 @@
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: Role
 metadata:
   name: {{ include "moonbase-operator.fullname" . }}-manager-role
+  namespace: {{ .Release.Namespace }}
   labels:
   {{- include "moonbase-operator.labels" . | nindent 4 }}
 rules:
@@ -39,9 +40,9 @@ rules:
   - update
   - watch
 - apiGroups:
-  - zones.zeiss.com
+  - moonbase.zeiss.com
   resources:
-  - zonesclusters
+  - moonbases
   verbs:
   - create
   - delete
@@ -51,15 +52,15 @@ rules:
   - update
   - watch
 - apiGroups:
-  - zones.zeiss.com
+  - moonbase.zeiss.com
   resources:
-  - zonesclusters/finalizers
+  - moonbases/finalizers
   verbs:
   - update
 - apiGroups:
-  - zones.zeiss.com
+  - moonbase.zeiss.com
   resources:
-  - zonesclusters/status
+  - moonbases/status
   verbs:
   - get
   - patch

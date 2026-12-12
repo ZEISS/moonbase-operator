@@ -1,22 +1,15 @@
 # .air.toml
 root = "."
+# Directory to change to before running the build command
 tmp_dir = "tmp"
-
+# Environment files to load
 env_files = [".env"]
-
 [build]
-  cmd = "go build -o ./tmp/main ."
-  bin = "tmp/main"
-  full_bin = "dlv exec ./tmp/main --listen=127.0.0.1:2345 --headless=true --api-version=2 --accept-multiclient --continue --log -- "
+  cmd = "go build -o ./tmp/main main.go"
+  bin = "./tmp/main"
+  entrypoint = ["./tmp/main"]
+  args_bin = ["serve"]
   delay = 1000 # ms
-  send_interrupt = true
   exclude_dir = ["assets", "tmp", "vendor"]
-  include_ext = ["go", "tpl", "tmpl", "html"]
+  include_ext = ["go", "tpl", "tmpl", "html", "svelte"]
   exclude_regex = ["_test\\.go"]
-
-[misc]
-clean_on_exit = true
-
-[screen]
-  clear_on_rebuild = true
-  keep_scroll = true

@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-delta
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  namespace: team-delta
+  name: moonbase-config
+type: Opaque
+stringData:
+  postgres.url: postgres://postgres:password@postgres-svc.default.svc.cluster.local:5432/moonbase
+  superuser.email: noreply@local.dev
+  superuser.password: demo1234
+---
+apiVersion: moonbase.zeiss.com/v1alpha1
+kind: Moonbase
+metadata:
+  namespace: team-delta
+  name: team-delta
+spec:
+  version: 0.1.4
+  secretRef:
+    name: moonbase-config
+  disableSuperUser: false

@@ -12,6 +12,7 @@ GO_MOD 					?= $(shell ${GO} list -m)
 GO_RELEASER 		?= $(GO_TOOL) github.com/goreleaser/goreleaser/v2
 GO_TEST 				?= $(GO_TOOL) gotest.tools/gotestsum --format pkgname
 GO_AIR 					?= $(GO_TOOL) github.com/air-verse/air
+GO_KUBECTL 			?= kubectl
 
 # HELM
 HELM_INDEX 			?= $(GO_TOOL) github.com/zeiss/pkg/cmd/helm/index
@@ -22,7 +23,7 @@ HELM_UPDATE 		?= $(GO_TOOL) github.com/zeiss/pkg/cmd/helm/update
 # Variables
 REPO 						?= $(GITHUB_REPO)
 TOKEN 					?= $(GITHUB_TOKEN)
-CLUSTER_NAME		?= kind-moonbase-operator
+CLUSTER_NAME		?= kind-moonbase
 CLUSTER_CONFIG	?= cluster.yaml
 BASE_DIR				?= $(CURDIR)
 PWD 						?= $(shell pwd)
@@ -118,7 +119,9 @@ lint: ## Run lint.
 
 .PHONY: cluster-create
 cluster-create: ## Create a local Kubernetes cluster using kind.
+	@mkdir -p tmp/pb_data
 	$(GO_KIND) create cluster --config $(CLUSTER_CONFIG)
+	kube
 	@echo "✅ Kind cluster created successfully."
 
 .PHONY: cluster-delete
@@ -126,14 +129,25 @@ cluster-delete: ## Destroy the local Kubernetes cluster using kind.
 	$(GO_KIND) delete cluster --name $(CLUSTER_NAME)
 	@echo "✅ Kind cluster destroyed successfully."
 
-.PHONY: cluster-load
-cluster-load: ## Load the local Kubernetes cluster using kind.
-	$(GO_KIND) load docker-image --name $(CLUSTER_NAME) $(IMG)
+.PHONY: cluster-
+cluster-: ##
 
-.PHONY: cluster-config
-cluster-config: ## Start the local Kubernetes cluster using kind.
+.PHONY: cluster-export
+cluster-export: ## Export the kind cluster configuration.
 	$(GO_KIND) export kubeconfig --name $(CLUSTER_NAME)
 	@echo "✅ Kind cluster configuration exported successfully."
+
+.PHONY: cluster-
+cluster-: ##
+
+.PHONY: cluster-postgres
+cluster-postgres: ## Deploy PostgreSQL to the local Kubernetes cluster.
+	$(GO_KIND) apply -f cluster.postgres.yml
+	@echo "✅ PostgreSQL deployed successfully."
+
+.PHONY: cluster-setup
+cluster-setup: cluster-create cluster-postgres ## Set up the local Kubernetes cluster.
+	@echo "✅ Cluster setup completed."
 
 .PHONY: clean
 clean: ## Remove previous build.

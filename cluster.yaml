@@ -1,8 +1,14 @@
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
-name: kind-moonbase-operator
+name: kind-moonbase
 nodes:
 - role: control-plane
   extraMounts:
+  - hostPath: .devcontainer/zscaler.pem
+    containerPath: /etc/ssl/certs/zscaler.pem
+- role: worker
+  extraMounts:
+  - hostPath: tmp/pb_data
+    containerPath: /pb_data
   - hostPath: .devcontainer/zscaler.pem
     containerPath: /etc/ssl/certs/zscaler.pem

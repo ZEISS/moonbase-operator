@@ -1,8 +1,6 @@
 package v1alpha1
 
 import (
-	"fmt"
-
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -11,6 +9,9 @@ type MoonbaseConfig struct {
 	// Version is the version of Moonbase.
 	// +optional
 	Version string `json:"version,omitempty"`
+	// ConfigRef is the name of the secret that contains the database connection details.
+	// +optional
+	ConfigRef string `json:"configRef,omitempty"`
 	// DisableSuperUser is a flag that indicates if the superuser should be disabled.
 	// +optional
 	DisableSuperUser bool `json:"disableSuperUser,omitempty"`
@@ -18,13 +19,15 @@ type MoonbaseConfig struct {
 
 // MoonbaseSpec defines the desired state of a Moonbase cluster.
 type MoonbaseSpec struct {
-	// Name is the name of the cluster.
-	Name string `json:"name"`
-	// Namespace is the namespace of the cluster.
-	Namespace string `json:"namespace"`
-	// Config defines the configuration of the cluster.
+	// Version is the version of Moonbase.
 	// +optional
-	Config *MoonbaseConfig `json:"config,omitempty"`
+	Version string `json:"version,omitempty"`
+	// SecretRef is the name of the secret that contains the database connection details.
+	// +optional
+	SecretRef *SecretKeyRef `json:"secretRef,omitempty"`
+	// DisableSuperUser is a flag that indicates if the superuser should be disabled.
+	// +optional
+	DisableSuperUser bool `json:"disableSuperUser,omitempty"`
 	// PreventDeletion is a flag that indicates if the  should be locked to prevent deletion.
 	// +kubebuilder:default=false
 	PreventDeletion bool `json:"prevent_deletion,omitempty"`
@@ -56,7 +59,7 @@ type MoonbaseStatus struct {
 // +genreconciler
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:scope=Cluster,shortName=zone
+// +kubebuilder:resource:scope=Namespaced,shortName=moonbase
 // +kubebuilder:printcolumn:name="Phase",type=string,JSONPath=`.status.phase`
 // +kubebuilder:printcolumn:name="Age",type=date,JSONPath=`.metadata.creationTimestamp`
 
@@ -67,12 +70,6 @@ type Moonbase struct {
 
 	Spec   MoonbaseSpec   `json:"spec,omitempty"`
 	Status MoonbaseStatus `json:"status,omitempty"`
-}
-
-// KubeconfigSecretName returns the name of the Secret vCluster writes the
-// virtual-cluster kubeconfig into (vc-<release>, release name = tenant name).
-func (z *Moonbase) KubeconfigSecretName() string {
-	return fmt.Sprintf("vc-%s", z.Name)
 }
 
 // +kubebuilder:object:root=true
